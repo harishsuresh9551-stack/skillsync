@@ -1,6 +1,6 @@
 
 import mammoth from 'mammoth'
-import { unzipSync, strFromU8 } from 'fflate'
+import { unzipSync, zipSync, strFromU8 } from 'fflate'
 import { cleanText } from './model'
 
 self.onmessage = async ({ data }: MessageEvent<ArrayBuffer>) => {
@@ -9,15 +9,18 @@ self.onmessage = async ({ data }: MessageEvent<ArrayBuffer>) => {
     let count = 0
     const files = unzipSync(new Uint8Array(data), {
       filter: entry => {
-        expanded += entry.originalSize
+        expanded += Math.max(entry.originalSize, entry.size)
         count++
         if (expanded > 40 * 1024 ** 2 || count > 2000) throw new Error('The expanded DOCX archive is too large.')
-        return entry.name === 'word/document.xml'
+        if (/(?:^[/\\]|[\\:]|(?:^|\/)\.\.(?:\/|$))/.test(entry.name)) throw new Error('The DOCX contains an invalid archive path.')
+        return /\.(?:xml|rels)$/i.test(entry.name)
       },
     })
     if (!files['word/document.xml']) throw new Error('The file does not contain a DOCX document.')
     const documentXml = strFromU8(files['word/document.xml'])
-    const result = await mammoth.extractRawText({ arrayBuffer: data })
+    // Parse a new archive whose entries contain only the bounded XML and relationship files.
+    const safeArchive = zipSync(files, { level: 0 })
+    const result = await mammoth.extractRawText({ arrayBuffer: safeArchive.buffer })
     self.postMessage({
       pages: [{ text: cleanText(result.value).replace(/\n{3,}/g, '\n\n') }],
       warnings: [...new Set(result.messages.map(message => message.message))].slice(0, 8),
@@ -25,6 +28,6 @@ self.onmessage = async ({ data }: MessageEvent<ArrayBuffer>) => {
     })
   } catch (error) {
     const detail = error instanceof Error ? error.message : ''
-    self.postMessage({ error: /^(?:The expanded|The file does not)/.test(detail) ? detail : 'This DOCX could not be opened. Check that it is an unencrypted Word document.' })
+    self.postMessage({ error: /^(?:The expanded|The file does not|The DOCX contains)/.test(detail) ? detail : 'This DOCX could not be opened. Check that it is an unencrypted Word document.' })
   }
 }

@@ -3,6 +3,8 @@ import { analyzeResume } from '../src/engine/analyze'
 import { extractSkills } from '../src/engine/skills'
 import { development } from './development'
 import { heldOut } from './held-out'
+import { audit } from './audit'
+import { verification } from './verification'
 import { evaluatedDetectors, type Benchmark } from './types'
 
 type Counts = { tp: number; fp: number; fn: number }
@@ -38,7 +40,7 @@ function evaluate(data: Benchmark) {
   if (failures.length) console.table(failures)
 }
 
-for (const [name, dataset] of Object.entries({ development, heldOut })) {
+for (const [name, dataset] of Object.entries({ development, heldOut, audit, verification })) {
   console.log('\n' + name + ' / ' + dataset.skills.length + ' skill examples, ' + dataset.detectors.length + ' diagnostic examples')
   evaluate(dataset)
 }

@@ -12,6 +12,7 @@ export default defineConfig({
   workers: 2,
   use: {
     ...devices['Desktop Chrome'],
+    reducedMotion: 'reduce',
     baseURL: liveUrl ? liveUrl.href : localUrl,
     launchOptions: process.env.SKILLSYNC_CHROMIUM ? { executablePath: process.env.SKILLSYNC_CHROMIUM } : {},
   },

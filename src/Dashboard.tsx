@@ -17,7 +17,7 @@ const tabs = [
 type Tab = typeof tabs[number]['id']
 const status = { pass: 'Passed', review: 'Needs review', skip: 'Not applicable' }
 
-export default function Dashboard({ resume, sample, sampleAnalysis, onReset }: { resume: Resume; sample: boolean; sampleAnalysis: Analysis; onReset: () => void }) {
+export default function Dashboard({ resume, sample, sampleAnalysis, busy, onReset }: { resume: Resume; sample: boolean; sampleAnalysis: Analysis; busy: boolean; onReset: () => void }) {
   const analysis = useMemo(() => sample ? sampleAnalysis : analyzeResume(resume), [resume, sample, sampleAnalysis])
   const [tab, setTab] = useState<Tab>('overview')
   const [result, setResult] = useState<JobMatch>()
@@ -50,7 +50,7 @@ export default function Dashboard({ resume, sample, sampleAnalysis, onReset }: {
           <span className="sidebar-label">WORKSPACE</span>
           {tabs.map(item => <button className={tab === item.id ? 'selected' : ''} key={item.id} aria-pressed={tab === item.id} onClick={() => setTab(item.id)}><item.icon size={17} strokeWidth={1.7} /><span>{item.name}</span></button>)}
           <div className="side-note"><ScanLine size={16} /><span>Analysis runs<br />on this device</span></div>
-          {!sample && <button className="clear" onClick={onReset}>Clear resume</button>}
+          {!sample && <button className="clear" onClick={onReset} disabled={busy}>Clear resume</button>}
         </aside>
         <div className="dashboard-content" aria-label={tabs.find(item => item.id === tab)?.name}>
           {tab === 'overview' && <Overview analysis={analysis} showChecks={showChecks} />}

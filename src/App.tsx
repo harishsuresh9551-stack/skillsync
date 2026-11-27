@@ -17,6 +17,8 @@ export default function App() {
   const [revision, setRevision] = useState(0)
   const [navOpen, setNavOpen] = useState(false)
   const input = useRef<HTMLInputElement>(null)
+  const chooseResume = useRef<HTMLButtonElement>(null)
+  const navigationToggle = useRef<HTMLButtonElement>(null)
   const dropDepth = useRef(0)
   const processing = useRef(false)
 
@@ -34,6 +36,7 @@ export default function App() {
   }
 
   function demo() {
+    if (processing.current) return
     setError('')
     setResume(null)
     setRevision(value => value + 1)
@@ -62,6 +65,7 @@ export default function App() {
     event.preventDefault()
     dropDepth.current = 0
     setDragging(false)
+    if (processing.current) return
     if (event.dataTransfer.files.length > 1) {
       setError('Choose one resume at a time.')
       return
@@ -72,16 +76,24 @@ export default function App() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="topbar" id="top">
+      <header className="topbar" id="top" onKeyDown={event => {
+        if (event.key === 'Escape' && navOpen) {
+          setNavOpen(false)
+          navigationToggle.current?.focus()
+        }
+      }}>
         <div className="container nav-inner">
           <a href="#top" className="brand" aria-label="SkillSync home"><span className="brand-icon"><AudioLines size={20} strokeWidth={1.8} /></span>Skill<span>Sync</span></a>
-          <button className="mobile-nav" aria-label={navOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={navOpen} aria-controls="navigation" onClick={() => setNavOpen(!navOpen)}>{navOpen ? <X size={21} /> : <ChevronDown size={21} />}</button>
+          <button className="mobile-nav" ref={navigationToggle} aria-label={navOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={navOpen} aria-controls="navigation" onClick={() => setNavOpen(!navOpen)}>{navOpen ? <X size={21} /> : <ChevronDown size={21} />}</button>
           <nav id="navigation" aria-label="Main navigation" className={navOpen ? 'nav-open' : ''}>
             <a href="#analysis" onClick={() => setNavOpen(false)}>Analyzer</a>
             <a href="#method" onClick={() => setNavOpen(false)}>How it works</a>
             <a href="#privacy" onClick={() => setNavOpen(false)}>Privacy</a>
           </nav>
-          <button className="btn secondary header-cta" onClick={() => goTo('upload')}>Check my resume</button>
+          <button className="btn secondary header-cta" onClick={() => {
+            goTo('upload')
+            chooseResume.current?.focus({ preventScroll: true })
+          }}>Check my resume</button>
         </div>
       </header>
       <main id="main">
@@ -108,7 +120,7 @@ export default function App() {
                 <h2>{busy ? 'Reading your resume' : 'Drop your resume here'}</h2>
                 <p>PDF, DOCX or TXT · Up to 10 MB</p>
                 <input className="sr-only" tabIndex={-1} id="resume-file" aria-label="Resume file" type="file" accept=".pdf,.docx,.txt" ref={input} onChange={event => void handleFile(event.target.files?.[0])} />
-                <button className="btn gold" onClick={() => input.current?.click()} disabled={busy}><FileText size={17} />{busy ? 'Analyzing locally…' : 'Choose resume'}</button>
+                <button className="btn gold" ref={chooseResume} onClick={() => input.current?.click()} disabled={busy}><FileText size={17} />{busy ? 'Analyzing locally…' : 'Choose resume'}</button>
               </div>
               {error && <p className="upload-error" role="alert">{error}</p>}
               <div className="upload-bottom"><span><ShieldCheck size={15} /> Stays on your device</span><button onClick={demo} disabled={busy}>Try sample resume</button></div>
@@ -120,7 +132,7 @@ export default function App() {
             <div><div className="eyebrow"><span></span> THE WORKSPACE</div><h2 id="analysis-heading" tabIndex={-1}>Resume analysis</h2></div>
             <span className="mode-tag"><i></i>{resume ? 'PRIVATE SESSION' : 'SAMPLE WORKSPACE'}</span>
           </div>
-          <Dashboard key={revision} resume={resume ?? sampleResume} sample={!resume} sampleAnalysis={sampleAnalysis} onReset={demo} />
+          <Dashboard key={revision} resume={resume ?? sampleResume} sample={!resume} sampleAnalysis={sampleAnalysis} busy={busy} onReset={demo} />
         </section>
         <section className="container methodology" id="method">
           <div className="eyebrow"><span></span> METHODOLOGY</div>

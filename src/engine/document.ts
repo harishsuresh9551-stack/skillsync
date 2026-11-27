@@ -38,8 +38,9 @@ export function pdfPage(runs: TextRun[], width: number): Page {
     for (const run of row.runs) {
       if (previous) {
         const gap = run.transform[4] - previous.transform[4] - previous.width
-        if (gap > width * 0.12 && run.transform[4] > width * 0.44) hasSplit = true
-        if (gap > 1.7 && !/\s$/.test(line) && !/^\s/.test(run.str)) line += hasSplit ? '     ' : ' '
+        const wideGap = gap > width * 0.12 && run.transform[4] > width * 0.44
+        hasSplit ||= wideGap
+        if (gap > 1.7 && !/\s$/.test(line) && !/^\s/.test(run.str)) line += wideGap ? '     ' : ' '
       }
       line += run.str
       previous = run

@@ -7,6 +7,14 @@ SkillSync is a browser-based resume checker with 68 explainable checks, a search
 
 ![SkillSync landing page](docs/screenshots/landing.png)
 
+## Features
+
+- Drag and drop a PDF, DOCX, or TXT resume. Search the extracted text and review each PDF page's reading order.
+- Review 68 weighted checks across ATS readability, structure, content and impact, writing quality, and formatting. Each finding shows the evidence and a suggested correction.
+- Compare a posting with the resume's normalized skills. Required and preferred skills carry different weights. Open matches and gaps to see the supporting excerpts.
+- Download a standalone HTML report, including job matching when available, and print it to PDF from a browser.
+- Use the responsive workspace on desktop or mobile. Resume and posting data remain in the browser session. The static site serves fonts and parser assets from its own origin.
+
 ## Run locally
 
 Use Node.js 22.12+ on the Node 22 line, or Node.js 24+. CI uses Node.js 24.
@@ -48,14 +56,20 @@ flowchart LR
 
 ## Accuracy and limitations
 
-The benchmark uses labeled synthetic English examples with development and held-out splits. It reports micro-averaged precision, recall and F1 for canonical skill labels and nine selected diagnostic flags. Run **npm run benchmark** to reproduce the results and inspect disagreements.
+The benchmark uses hand-labeled synthetic English examples and reports micro-averaged precision, recall, and F1 for skill labels and nine selected diagnostic flags. Run **npm run benchmark** to reproduce the results and see the underlying counts and remaining disagreements.
 
-| Split | Task | Examples | Precision | Recall | F1 |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Development | Canonical skill labels | 10 | 100.00% | 100.00% | 100.00% |
-| Development | Diagnostic flags | 8 | 100.00% | 93.75% | 96.77% |
-| Held-out | Canonical skill labels | 20 | 86.54% | 97.83% | 91.84% |
-| Held-out | Diagnostic flags | 16 | 85.71% | 94.74% | 90.00% |
+| Split | Task | Examples | True positives | False positives | False negatives | Precision | Recall | F1 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Development | Skill labels | 10 | 26 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+| Development | Diagnostic flags | 8 | 16 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+| Original held-out | Skill labels | 20 | 46 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+| Original held-out | Diagnostic flags | 16 | 19 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+| Audit | Skill labels | 15 | 28 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+| Audit | Diagnostic flags | 12 | 15 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+| Broader verification | Skill labels | 12 | 19 | 0 | 5 | 100.00% | 79.17% | 88.37% |
+| Broader verification | Diagnostic flags | 10 | 12 | 0 | 0 | 100.00% | 100.00% | 100.00% |
+
+Before the audit fixes, the original held-out F1 scores were 91.84% for skill labels and 90.00% for diagnostic flags. The audit reviewed mismatches across the splits and used them to guide fixes, so the final figures are regression measurements. The broader split includes five valid skills outside the built-in vocabulary and missed all five.
 
 English grammar checks cover a curated set of patterns. Specialized, emerging, and implied skill terms may be missed. Coverage reflects recognized terms and can miss nuanced phrasing, job seniority, and actual proficiency. The benchmark does not establish performance on real resumes, validate all 68 rules, or measure ATS compatibility.
 
@@ -71,7 +85,9 @@ npx playwright install chromium
 npm run test:e2e
 ~~~
 
-Playwright tests the production build, three document formats, invalid-file recovery, drag-and-drop, search, job comparison, download, and mobile navigation. It checks that a synthetic TXT resume can be scored, compared, and exported offline after the site loads. Set **SKILLSYNC_TEST_URL** to the full deployed URL, including its project path, to run the same suite there. Set **SKILLSYNC_CHROMIUM** to an installed Chromium executable if necessary. For screenshots, start **npm run preview -- --host 127.0.0.1 --port 4173** and run **node scripts/screenshots.mjs**.
+The unit tests exercise a passing and failing fixture for every diagnostic. Playwright compares PDF, DOCX, and TXT extraction with exact synthetic text, opens all 68 findings, checks loading and error recovery, runs matching and report downloads, and tests viewport widths from 320 to 1440 pixels. It checks for browser errors, unexpected network requests, and persistent storage. A synthetic TXT resume can be scored, compared, and exported offline after the site loads.
+
+Set **SKILLSYNC_TEST_URL** to the full deployed URL, including its project path, to run the browser suite there. Set **SKILLSYNC_CHROMIUM** to use an installed Chromium executable. To regenerate the screenshots, run **node scripts/screenshots.mjs** against the same URL or start **npm run preview -- --host 127.0.0.1 --port 4173** first.
 
 ## GitHub Pages
 
@@ -79,7 +95,11 @@ GitHub Actions builds and tests the static app under **/skillsync/** before publ
 
 ## Screenshots
 
+The dashboard and job comparison use a synthetic resume and job posting.
+
 ![SkillSync sample analysis workspace](docs/screenshots/dashboard.png)
+
+![SkillSync job comparison showing matched and missing skills with evidence](docs/screenshots/job-match.png)
 
 <img src="docs/screenshots/mobile.png" alt="SkillSync landing page on a mobile viewport" width="390">
 

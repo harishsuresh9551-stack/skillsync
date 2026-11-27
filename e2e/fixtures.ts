@@ -1,25 +1,27 @@
 
 import { strToU8, zipSync } from 'fflate'
 
-const body = [
+export const body = [
   'Morgan Vale', 'morgan.vale@example.com', 'Experience',
   '- Built SQL reports for 15 clients.', '- Managed planning with Microsoft Excel.',
   'Skills', 'SQL, Excel', 'Education', 'Example University',
 ]
+export const projects = ['Projects', '- Created a Python service for 20 users.', '- Automated operating reports.']
 
 export const txt = Buffer.from(body.join('\n'))
 
-export function docx() {
+export function docx(extra: Record<string, Uint8Array> = {}) {
   return Buffer.from(zipSync({
     '[Content_Types].xml': strToU8('<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
     '_rels/.rels': strToU8('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),
     'word/document.xml': strToU8('<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body.map(line => '<w:p><w:r><w:t>' + line + '</w:t></w:r></w:p>').join('') + '</w:body></w:document>'),
+    ...extra,
   }))
 }
 
 export function pdf(blank = false) {
   const pageOne = blank ? [] : body
-  const pageTwo = blank ? [] : ['Projects', '- Created a Python service for 20 users.', '- Automated operating reports.']
+  const pageTwo = blank ? [] : projects
   const stream = (lines: string[]) => {
     const content = 'BT /F1 12 Tf 50 740 Td 17 TL ' + lines.map(line => '(' + line + ') Tj T*').join(' ') + ' ET'
     return '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream'
