@@ -1,0 +1,46 @@
+
+import type { Benchmark } from './types'
+
+// Synthetic texts with authored expected labels. Keep this split fixed when tuning rules.
+export const heldOut: Benchmark = {
+  skills: [
+    { text: 'Implemented SSO for services in TypeScript, Next.js, and .NET.', skills: ['TypeScript', 'Next.js', '.NET'] },
+    { text: 'Administered GCP with Terraform and Apache Kafka.', skills: ['Google Cloud', 'Terraform', 'Apache Kafka'] },
+    { text: 'At least two years in customer relationship management. SAP is advantageous.', skills: ['CRM', 'SAP'], mode: 'job' },
+    { text: 'Need Java or Kotlin for Android development. No PHP experience required.', skills: ['Java', 'Kotlin'], mode: 'job' },
+    { text: 'Austin, TX • 2019–2022 • R&D Lab assistant', skills: [] },
+    { text: 'Go beyond the original brief. Communication and problem-solving are essential.', skills: ['Communication', 'Problem Solving'], mode: 'job' },
+    { text: 'Prepared forecasts without Excel, using Google Sheets and Tableau.', skills: ['Google Sheets', 'Tableau'] },
+    { text: 'Facilitated classroom management training and curriculum development.', skills: ['Classroom Management', 'Curriculum Development'] },
+    { text: 'Managed GA4 adoption and ran split testing for a WordPress site.', skills: ['Google Analytics', 'A/B Testing', 'WordPress'] },
+    { text: 'Built RESTful APIs with Node JS, ReactJS, and MongoDB.', skills: ['REST APIs', 'Node.js', 'React', 'MongoDB'] },
+    { text: 'Exposure to React; do not need to know Ruby. Azure preferred.', skills: ['React', 'Azure'], mode: 'job' },
+    { text: 'Clinical documentation, medication administration, and HIPAA training.', skills: ['Clinical Documentation', 'Medication Administration', 'HIPAA'] },
+    { text: 'Led stakeholder engagement and contract negotiation across the supply chain.', skills: ['Stakeholder Management', 'Contract Negotiation', 'Supply Chain Management'] },
+    { text: 'The illustration documented a rapid change in procedure.', skills: [] },
+    { text: 'Built forecasting models using R and scikit-learn.', skills: ['Forecasting', 'R', 'scikit-learn'] },
+    { text: 'Supported an independent accessibility audit through WCAG.', skills: ['Accessibility'] },
+    { text: 'No knowledge of Swift or Kotlin. Developed C++ and C# desktop apps.', skills: ['C++', 'C#'] },
+    { text: 'Skills: Photoshop, InDesign, content strategy and prototyping.', skills: ['Adobe Photoshop', 'Adobe InDesign', 'Content Strategy', 'Prototyping'] },
+    { text: 'No SQL or Python required; training in Jira is provided. Excel is mandatory.', skills: ['Microsoft Excel'], mode: 'job' },
+    { text: 'Created lookups with pandas and NumPy. Experience with GitHub Actions and pytest.', skills: ['Pandas', 'NumPy', 'GitHub Actions', 'pytest'] },
+  ],
+  detectors: [
+    { text: 'Clinical Experience\n- Trained 18 employees on intake.\nEducation and Training\nNursing Diploma\nKey Skills\nPatient Care', flagged: [] },
+    { text: 'Work experience:\n- Optimized the routing schedule.\n- Planned new warehouse routes.\nSkills\nLogistics', flagged: ['education', 'impact-number'] },
+    { text: 'Education\nExample University\nTechnical Skills\nCSS\nProjects\n- Shipped a site visited by 300 users.', flagged: ['experience'] },
+    { text: 'Teaching Experience\n- They has recieved reports for for 15 students.\nAcademic Qualifications\nTeaching Diploma\nSkills\nLesson Planning', flagged: ['agreement', 'spelling', 'repeated-word'] },
+    { text: 'Relevant Experience\n- Protected stock worth €27,000.\nKey Skills\nInventory Management\nEducation\nExample Technical School\nInsert company', flagged: ['placeholders'] },
+    { text: 'Employment\n- Conducted a interview with an user.\nEducation\nExample University\nSkills\nUser Research', flagged: ['article', 'impact-number'] },
+    { text: 'Career Profile\nFocused contributor.\nExperience\n- Drafted a proposal that saved 3 hours.\nEducation\nExample University\nSkills\nTechnical Writing', flagged: [] },
+    { text: 'Experience\n- Made them aware that the the deadline was Friday.\n- Maintained servers with a 3% error rate.\nSkills\nLinux', flagged: ['education', 'repeated-word'] },
+    { text: 'Profile\nData analyst.\nCareer Experience\n- Evaluated 180 samples with Python.\nEducation\nExample College\nExpertise\nPower BI', flagged: [] },
+    { text: 'Employment history\n- Improved the enrolment process.\n- The results was clear.\nEducation\nExample Institute\nSkills\nExcel', flagged: ['agreement', 'impact-number'] },
+    { text: 'Experience\n- Managed a team of 8.\n- Completed develompent of the training plan.\nSkills\nPublic Speaking\nEducation\nExample High School', flagged: ['spelling'] },
+    { text: 'Work History\n- Sold 22 subscriptions to new accounts.\nSkills\nSalesforce\nEducation\nExample University', flagged: [] },
+    { text: 'Experience\n- Migrated the application in a one-time rollout.\nEducation\nExample University\nTechnical Skills\nDocker', flagged: ['impact-number'] },
+    { text: 'Summary\nA professional overview.\nExperience\n- Built a automated dashboard and improved reporting by 12%.\nEducation\nExample University\nSkills\nSQL', flagged: ['article'] },
+    { text: 'Employment History\n- Began the handoff on Thursday.\nSkills\nProject Management\nEducation\nExample University\n[insert supervisor name]', flagged: ['placeholders', 'impact-number'] },
+    { text: 'Education\nExample University\nCore Skills\nPython\nProject Experience\n- Created a service for 5,000 users.', flagged: ['experience'] },
+  ],
+}
