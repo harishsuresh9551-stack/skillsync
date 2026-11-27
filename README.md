@@ -69,11 +69,11 @@ npx playwright install chromium
 npm run test:e2e
 ~~~
 
-Playwright tests the production build, three document formats, invalid-file recovery, drag-and-drop, search, job comparison, download, and mobile navigation. Set **SKILLSYNC_CHROMIUM** to an installed Chromium executable if necessary. For screenshots, start **npm run preview -- --host 127.0.0.1 --port 4173** and run **node scripts/screenshots.mjs**.
+Playwright tests the production build, three document formats, invalid-file recovery, drag-and-drop, search, job comparison, download, and mobile navigation. It checks that a synthetic TXT resume can be scored, compared, and exported offline after the site loads. Set **SKILLSYNC_TEST_URL** to the full deployed URL, including its project path, to run the same suite there. Set **SKILLSYNC_CHROMIUM** to an installed Chromium executable if necessary. For screenshots, start **npm run preview -- --host 127.0.0.1 --port 4173** and run **node scripts/screenshots.mjs**.
 
-## Vercel
+## GitHub Pages
 
-The included Vercel configuration builds the static app with **npm run build** and serves **dist/** with security headers. No environment variables are required. The intended public repository is **harishsuresh9551-stack/skillsync**.
+GitHub Actions builds and tests the static app under **/skillsync/** before publishing the **dist/** artifact from **main**. The Pages build applies a Content Security Policy in its HTML. Resume parsing and analysis run in the browser without a backend.
 
 ## Screenshots
 
