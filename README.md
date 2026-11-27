@@ -3,6 +3,8 @@
 
 SkillSync is a browser-based resume checker with 68 explainable checks, a searchable extraction preview, and weighted job-skill comparison. It runs as a static React application with no account, API key, database, or external model.
 
+[Open SkillSync on GitHub Pages](https://harishsuresh9551-stack.github.io/skillsync/)
+
 ![SkillSync landing page](docs/screenshots/landing.png)
 
 ## Run locally
